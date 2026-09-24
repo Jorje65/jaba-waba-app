@@ -1,0 +1,151 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../config/env.dart';
+
+class ApiService {
+  static const _storage = FlutterSecureStorage(
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+  );
+  String? _token;
+  bool _storageAvailable = true;
+
+  Future<Map<String, String>> get _headers async {
+    if (_token == null) {
+      try {
+        _token = await _storage.read(key: 'token');
+      } catch (_) {
+        // Fallback to shared_preferences if secure storage fails
+        _storageAvailable = false;
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          _token = prefs.getString('auth_token');
+        } catch (_) {}
+      }
+    }
+    return {
+      'Content-Type': 'application/json',
+      if (_token != null) 'Authorization': 'Bearer $_token',
+    };
+  }
+
+  Future<void> setToken(String token) async {
+    _token = token;
+    try {
+      await _storage.write(key: 'token', value: token);
+    } catch (_) {
+      _storageAvailable = false;
+    }
+    // Always write to shared_preferences as backup
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('auth_token', token);
+    } catch (_) {}
+  }
+
+  Future<void> clearToken() async {
+    _token = null;
+    try { await _storage.delete(key: 'token'); } catch (_) {}
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('auth_token');
+    } catch (_) {}
+  }
+
+  // ─── Products ─────────────────────────────────────────────
+  Future<List<dynamic>> getProducts() async {
+    final r = await http.get(Uri.parse('${Env.apiBase}/api/products'));
+    if (r.statusCode == 200) return jsonDecode(r.body);
+    return [];
+  }
+
+  // ─── Orders ───────────────────────────────────────────────
+  Future<Map<String, dynamic>> placeOrder(Map<String, dynamic> data) async {
+    final r = await http.post(
+      Uri.parse('${Env.apiBase}/api/orders'),
+      headers: await _headers,
+      body: jsonEncode(data),
+    );
+    return jsonDecode(r.body);
+  }
+
+  Future<Map<String, dynamic>> getOrder(String id) async {
+    final r = await http.get(
+      Uri.parse('${Env.apiBase}/api/orders/$id'),
+      headers: await _headers,
+    );
+    return jsonDecode(r.body);
+  }
+
+  Future<List<dynamic>> getMyOrders() async {
+    try {
+      final r = await http.get(
+        Uri.parse('${Env.apiBase}/api/orders/mine'),
+        headers: await _headers,
+      );
+      if (r.statusCode == 200) return jsonDecode(r.body);
+    } catch (_) {}
+    return [];
+  }
+
+  // ─── Delivery ─────────────────────────────────────────────
+  Future<Map<String, dynamic>> getDeliveryFee(double lat, double lng, double subtotal) async {
+    final r = await http.post(
+      Uri.parse('${Env.apiBase}/api/delivery/fee'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'lat': lat, 'lng': lng, 'subtotal': subtotal}),
+    );
+    return jsonDecode(r.body);
+  }
+
+  // ─── Feedback & Ratings ───────────────────────────────────
+  Future<void> submitFeedback(Map<String, dynamic> data) async {
+    try {
+      await http.post(
+        Uri.parse('${Env.apiBase}/api/feedback'),
+        headers: await _headers,
+        body: jsonEncode(data),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> submitRating(Map<String, dynamic> data) async {
+    try {
+      await http.post(
+        Uri.parse('${Env.apiBase}/api/ratings'),
+        headers: await _headers,
+        body: jsonEncode(data),
+      );
+    } catch (_) {}
+  }
+
+  // ─── Wellness Tips ────────────────────────────────────────
+  Future<List<dynamic>> getWellnessTips() async {
+    try {
+      final r = await http.get(Uri.parse('${Env.apiBase}/api/wellness-tips'));
+      if (r.statusCode == 200) return jsonDecode(r.body);
+    } catch (_) {}
+    return [];
+  }
+
+  // ─── Notifications ────────────────────────────────────────
+  Future<void> registerFcmToken(String token) async {
+    try {
+      await http.post(
+        Uri.parse('${Env.apiBase}/api/notifications/register'),
+        headers: await _headers,
+        body: jsonEncode({'token': token}),
+      );
+    } catch (_) {}
+  }
+
+  // ─── Discounts ────────────────────────────────────────────
+  Future<Map<String, dynamic>> validateDiscount(String code, double subtotal) async {
+    try {
+      final r = await http.get(Uri.parse('${Env.apiBase}/api/discounts?code=$code'));
+      if (r.statusCode == 200) return jsonDecode(r.body);
+    } catch (_) {}
+    return {'valid': false};
+  }
+}

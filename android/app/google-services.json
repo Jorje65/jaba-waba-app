@@ -1,0 +1,97 @@
+{
+  "project_info": {
+    "project_number": "378598698689",
+    "project_id": "jaba-waba-46243",
+    "storage_bucket": "jaba-waba-46243.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:378598698689:android:5ec1cd53efe81c6880ae40",
+        "android_client_info": {
+          "package_name": "com.jabawaba.customer"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "378598698689-6064539pl5cites84ecrqep7l79etpg1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJKMhpRl0EN2C0IxW7udCJ5Iqa6iztPGk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "378598698689-6064539pl5cites84ecrqep7l79etpg1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:378598698689:android:fcced572277bc11b80ae40",
+        "android_client_info": {
+          "package_name": "com.jabawaba.jaba_waba_admin"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "378598698689-6064539pl5cites84ecrqep7l79etpg1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJKMhpRl0EN2C0IxW7udCJ5Iqa6iztPGk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "378598698689-6064539pl5cites84ecrqep7l79etpg1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:378598698689:android:3397a995560aedbe80ae40",
+        "android_client_info": {
+          "package_name": "com.jabawaba.jaba_waba_rider"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "378598698689-6064539pl5cites84ecrqep7l79etpg1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJKMhpRl0EN2C0IxW7udCJ5Iqa6iztPGk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "378598698689-6064539pl5cites84ecrqep7l79etpg1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
