@@ -1,16 +1,27 @@
-# jaba_waba
+# Jaba Waba — Customer App
 
-A new Flutter project.
+The customer-facing Flutter mobile app for ordering Jaba Waba juices, tracking deliveries, and engaging with loyalty/wellness features.
 
-## Getting Started
+## Features
+- Browse & order cold-pressed and fizzy juices (mood-based discovery, promo banners)
+- Cart & checkout with delivery address (map/Places), M-Pesa payment
+- **Live delivery tracking** — watch the rider on a map in real time
+- Loyalty points, referrals, games/spin rewards
+- Wellness: hydration tracking, mood check-in
+- Order history, ratings & feedback, subscriptions
+- Dark/light theme
 
-This project is a starting point for a Flutter application.
+## Login
+Phone-based customer accounts.
 
-A few resources to get you started if this is your first Flutter project:
+## Build
+```bash
+flutter pub get
+flutter build apk --release
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Backend
+Reads/writes via `jaba-waba-delivery` (api.jabawaba.co.ke).
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Related
+Website equivalent: `jaba-waba` · Rider app lives in `jaba-waba-delivery/apps/rider`
