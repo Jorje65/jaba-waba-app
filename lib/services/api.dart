@@ -154,8 +154,12 @@ class ApiService {
   // numbers instead of a hardcoded 0.
   Future<Map<String, dynamic>?> getLoyalty({String? customerId, String? phone}) async {
     try {
-      final q = customerId != null ? 'customerId=$customerId' : 'phone=${Uri.encodeComponent(phone ?? '')}';
-      final r = await http.get(Uri.parse('${Env.apiBase}/api/loyalty?$q'), headers: await _headers);
+      // Prefer the RESTful path when we have an id; fall back to the phone-keyed
+      // query endpoint when only the Firebase phone is known.
+      final uri = customerId != null
+          ? '${Env.apiBase}/api/customers/$customerId/loyalty'
+          : '${Env.apiBase}/api/loyalty?phone=${Uri.encodeComponent(phone ?? '')}';
+      final r = await http.get(Uri.parse(uri), headers: await _headers);
       if (r.statusCode == 200) return jsonDecode(r.body);
     } catch (_) {}
     return null;
