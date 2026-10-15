@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../services/api.dart';
 import '../../theme.dart';
 
 class HydrationScreen extends StatefulWidget {
@@ -40,6 +42,7 @@ class _HydrationScreenState extends State<HydrationScreen> {
     _todayGlasses++;
     await prefs.setInt('hydration_glasses_$today', _todayGlasses);
     await _checkStreak(prefs, today);
+    _emitHydration('water', _todayGlasses, prefs);
     setState(() {});
   }
 
@@ -50,7 +53,22 @@ class _HydrationScreenState extends State<HydrationScreen> {
     _todayJuices++;
     await prefs.setInt('hydration_juices_$today', _todayJuices);
     await _checkStreak(prefs, today);
+    _emitHydration('juice', _todayJuices, prefs);
     setState(() {});
+  }
+
+  // Fire-and-forget: send hydration engagement to the backend signal spine so it
+  // no longer dies in local storage. Never blocks or throws.
+  void _emitHydration(String kind, int count, SharedPreferences prefs) {
+    try {
+      final customerId = prefs.getString('customer_id');
+      // ignore: use_build_context_synchronously
+      context.read<ApiService>().postSignal(
+        'hydration.logged',
+        {'kind': kind, 'count': count, 'streak': _streak},
+        customerId: customerId,
+      );
+    } catch (_) {}
   }
 
   Future<void> _checkStreak(SharedPreferences prefs, String today) async {

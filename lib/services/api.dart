@@ -148,4 +148,35 @@ class ApiService {
     } catch (_) {}
     return {'valid': false};
   }
+
+  // ─── Loyalty ──────────────────────────────────────────────
+  // Fetches server-computed points + tier so the rewards screen shows real
+  // numbers instead of a hardcoded 0.
+  Future<Map<String, dynamic>?> getLoyalty({String? customerId, String? phone}) async {
+    try {
+      final q = customerId != null ? 'customerId=$customerId' : 'phone=${Uri.encodeComponent(phone ?? '')}';
+      final r = await http.get(Uri.parse('${Env.apiBase}/api/loyalty?$q'), headers: await _headers);
+      if (r.statusCode == 200) return jsonDecode(r.body);
+    } catch (_) {}
+    return null;
+  }
+
+  // ─── Signals (behavioral telemetry) ───────────────────────
+  // Fire-and-forget emission of a behavioral signal to the backend signal spine.
+  // Used for mood check-ins, hydration logs, game engagement, etc. Never throws —
+  // telemetry must not disrupt the user experience.
+  Future<void> postSignal(String type, Map<String, dynamic> payload, {String? customerId}) async {
+    try {
+      await http.post(
+        Uri.parse('${Env.apiBase}/api/signals'),
+        headers: await _headers,
+        body: jsonEncode({
+          'type': type,
+          'payload': payload,
+          if (customerId != null) 'customerId': customerId,
+          'ts': DateTime.now().toUtc().toIso8601String(),
+        }),
+      );
+    } catch (_) {}
+  }
 }

@@ -389,8 +389,8 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
     }
     setState(() => _searching = true);
     try {
-      final url = 'https://maps.googleapis.com/maps/api/place/autocomplete/json?input=$query&components=country:ke&key=${Env.mapsKey}';
-      final r = await http.get(Uri.parse(url));
+      // Route via backend proxy — no client-side Maps key (mirrors checkout_screen).
+      final r = await http.get(Uri.parse('${Env.apiBase}/api/places/search?input=${Uri.encodeComponent(query)}'));
       if (r.statusCode == 200) {
         final data = jsonDecode(r.body);
         final predictions = data['predictions'] as List? ?? [];
@@ -408,16 +408,15 @@ class _AddAddressSheetState extends State<_AddAddressSheet> {
     _searchCtrl.clear();
     setState(() => _suggestions = []);
 
-    // Get place details for lat/lng
+    // Get place details for lat/lng via backend proxy (returns flat {lat, lng, address}).
     try {
-      final url = 'https://maps.googleapis.com/maps/api/place/details/json?place_id=${place['place_id']}&fields=geometry&key=${Env.mapsKey}';
-      final r = await http.get(Uri.parse(url));
+      final r = await http.get(Uri.parse('${Env.apiBase}/api/places/details?placeId=${place['place_id']}'));
       if (r.statusCode == 200) {
         final data = jsonDecode(r.body);
-        final loc = data['result']?['geometry']?['location'];
-        if (loc != null) {
-          _lat = (loc['lat'] as num).toDouble();
-          _lng = (loc['lng'] as num).toDouble();
+        if (data['lat'] != null && data['lng'] != null) {
+          _lat = (data['lat'] as num).toDouble();
+          _lng = (data['lng'] as num).toDouble();
+          if (data['address'] != null) _addressCtrl.text = data['address'];
         }
       }
     } catch (_) {}

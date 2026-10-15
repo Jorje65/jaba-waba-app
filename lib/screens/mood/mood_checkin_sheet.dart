@@ -70,6 +70,18 @@ class MoodCheckInSheet extends StatelessWidget {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('mood_check_date', DateTime.now().toIso8601String().substring(0, 10));
     await prefs.setString('today_mood', mood['label']!);
+    // Emit behavioral signal to the backend (fire-and-forget). Previously this
+    // mood data only lived on-device; now it reaches the signal spine so the
+    // business can learn from aggregate mood → order patterns.
+    try {
+      final customerId = prefs.getString('customer_id');
+      // ignore: use_build_context_synchronously
+      context.read<ApiService>().postSignal(
+        'mood.logged',
+        {'mood': mood['label'], 'recommended': mood['rec']},
+        customerId: customerId,
+      );
+    } catch (_) {}
     if (!context.mounted) return;
     Navigator.pop(context);
     // Show recommendation
