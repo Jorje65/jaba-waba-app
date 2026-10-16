@@ -46,3 +46,13 @@ app.*.map.json
 .env
 .env.*
 !.env.example
+
+# databases
+*.db
+*.sqlite
+# secrets (defensive)
+*.pem
+*-key.json
+firebase-service-account.json
+# local git backups
+*.bundle
