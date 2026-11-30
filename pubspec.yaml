@@ -62,3 +62,6 @@ flutter:
   assets:
     - assets/images/
     - assets/lottie/
+    - assets/images/games/fruit/
+    - assets/images/games/chess/
+    - assets/images/games/chess/pieces/

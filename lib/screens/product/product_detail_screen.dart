@@ -78,9 +78,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   double get _price {
     final variant = _selectedVariant;
     if (variant != null) return (variant['price'] as num?)?.toDouble() ?? 0;
-    // Fallback pricing
-    if (_type == 'fizzy') return _size == '1L' ? 1400 : 700;
-    return _size == '1L' ? 1200 : 600;
+    // Fallback pricing: 700 for 500ml, 1400 for 1L (official prices)
+    return _size == '1L' ? 1400 : 700;
   }
 
   @override

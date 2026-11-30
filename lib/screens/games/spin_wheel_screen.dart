@@ -18,14 +18,14 @@ class _SpinWheelScreenState extends State<SpinWheelScreen> with SingleTickerProv
   int? _winIndex;
 
   static const _segments = [
-    _Seg('Free Delivery', Color(0xFF2D6A4F), Icons.local_shipping),
-    _Seg('10% Off', Color(0xFFE8A838), Icons.sell),
-    _Seg('5 Points', Color(0xFF6B2D5B), Icons.star),
-    _Seg('20% Off', Color(0xFFFF6B35), Icons.whatshot),
-    _Seg('Try Again', Color(0xFF8E8E93), Icons.refresh),
-    _Seg('Free Fizzy Upgrade', Color(0xFF0077B6), Icons.auto_awesome),
-    _Seg('15 Points', Color(0xFFC44D7B), Icons.diamond),
-    _Seg('KES 100 Off', Color(0xFF34C759), Icons.savings),
+    _Seg('Free Delivery', Color(0xFF2D6A4F), '🚚'),
+    _Seg('10% Off', Color(0xFFE8A838), '🏷️'),
+    _Seg('5 Points', Color(0xFF6B2D5B), '⭐'),
+    _Seg('20% Off', Color(0xFFFF6B35), '🔥'),
+    _Seg('Try Again', Color(0xFF8E8E93), '🔄'),
+    _Seg('Free Fizzy Upgrade', Color(0xFF0077B6), '✨'),
+    _Seg('15 Points', Color(0xFFC44D7B), '💎'),
+    _Seg('KES 100 Off', Color(0xFF34C759), '💰'),
   ];
 
   @override
@@ -103,7 +103,7 @@ class _SpinWheelScreenState extends State<SpinWheelScreen> with SingleTickerProv
           margin: const EdgeInsets.symmetric(horizontal: 32), padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(color: _segments[_winIndex!].color.withOpacity(0.2), borderRadius: BorderRadius.circular(16)),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(_segments[_winIndex!].icon, size: 32, color: kWhite),
+            Text(_segments[_winIndex!].emoji, style: const TextStyle(fontSize: 32)),
             const SizedBox(width: 12),
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('You won!', style: TextStyle(color: kWhite, fontSize: 12)),
@@ -122,9 +122,9 @@ class _SpinWheelScreenState extends State<SpinWheelScreen> with SingleTickerProv
 
 class _Seg {
   final String label;
-  final IconData icon;
+  final String emoji;
   final Color color;
-  const _Seg(this.label, this.color, this.icon);
+  const _Seg(this.label, this.color, this.emoji);
 }
 
 class _WheelPainter extends CustomPainter {
@@ -142,13 +142,13 @@ class _WheelPainter extends CustomPainter {
       canvas.drawArc(Rect.fromCircle(center: center, radius: radius), -pi / 2 + i * segAngle, segAngle, true, paint);
       // Border
       canvas.drawArc(Rect.fromCircle(center: center, radius: radius), -pi / 2 + i * segAngle, segAngle, true, Paint()..color = Colors.white.withOpacity(0.3)..style = PaintingStyle.stroke..strokeWidth = 2);
-      // Label text
+      // Emoji in segment
       final textAngle = -pi / 2 + i * segAngle + segAngle / 2;
-      final textRadius = radius * 0.65;
-      final textX = center.dx + textRadius * cos(textAngle);
-      final textY = center.dy + textRadius * sin(textAngle);
-      final tp = TextPainter(text: TextSpan(text: segments[i].label.split(' ').first, style: const TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w700)), textDirection: TextDirection.ltr)..layout();
-      tp.paint(canvas, Offset(textX - tp.width / 2, textY - tp.height / 2));
+      final emojiRadius = radius * 0.65;
+      final emojiX = center.dx + emojiRadius * cos(textAngle);
+      final emojiY = center.dy + emojiRadius * sin(textAngle);
+      final tp = TextPainter(text: TextSpan(text: segments[i].emoji, style: const TextStyle(fontSize: 22)), textDirection: TextDirection.ltr)..layout();
+      tp.paint(canvas, Offset(emojiX - tp.width / 2, emojiY - tp.height / 2));
     }
     // Outer ring
     canvas.drawCircle(center, radius, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 4);
