@@ -74,11 +74,25 @@ class _FruitNinjaScreenState extends State<FruitNinjaScreen> with SingleTickerPr
     _physicsTimer = Timer.periodic(const Duration(milliseconds: 16), (_) => _updatePhysics());
   }
 
-  int get _level => (_score ~/ 100).clamp(0, 10);
+  // Gentler difficulty curve - game should be enjoyable for 5-10 minutes while waiting for delivery
+  // Level progresses slowly: 0-199 = L1, 200-499 = L2, 500-899 = L3, etc.
+  int get _level {
+    if (_score < 200) return 1;
+    if (_score < 500) return 2;
+    if (_score < 900) return 3;
+    if (_score < 1400) return 4;
+    if (_score < 2000) return 5;
+    if (_score < 2800) return 6;
+    if (_score < 3800) return 7;
+    return 8; // Max level - still very playable
+  }
   
   void _scheduleNextSpawn() {
     if (!_playing) return;
-    final interval = (1500 - (_level * 50)).clamp(800, 1500) + _rng.nextInt(300);
+    // Much gentler: starts at 1800ms, slowly decreases to minimum 1100ms at max level
+    // Level 1: 1800ms, Level 2: 1700ms, Level 3: 1600ms, etc.
+    final baseInterval = 1900 - (_level * 100);
+    final interval = baseInterval.clamp(1100, 1800) + _rng.nextInt(400);
     _spawnTimer?.cancel();
     _spawnTimer = Timer(Duration(milliseconds: interval), () {
       if (_playing) { _spawnWave(); _scheduleNextSpawn(); }
@@ -89,25 +103,33 @@ class _FruitNinjaScreenState extends State<FruitNinjaScreen> with SingleTickerPr
     if (!_playing || _screenSize == Size.zero) return;
     final w = _screenSize.width;
     final h = _screenSize.height;
-    final count = 1 + _rng.nextInt(2 + (_level ~/ 4).clamp(0, 2));
-    final bombChance = (0.05 + _level * 0.007).clamp(0.05, 0.12);
+    
+    // Wave size: Levels 1-3 = 1-2 fruits, Levels 4-5 = 1-3 fruits, Levels 6+ = 2-3 fruits
+    int maxExtra = _level <= 3 ? 1 : (_level <= 5 ? 2 : 2);
+    int minCount = _level >= 6 ? 2 : 1;
+    final count = minCount + _rng.nextInt(maxExtra);
+    
+    // Bomb chance: very low early, slowly increases (5% at L1, max 15% at L8)
+    final bombChance = (0.03 + _level * 0.015).clamp(0.03, 0.15);
     
     for (int i = 0; i < count; i++) {
       final isBomb = _rng.nextDouble() < bombChance;
       final type = isBomb ? _bomb : _fruitTypes[_rng.nextInt(_fruitTypes.length)];
       final zoneWidth = w / count;
       final startX = i * zoneWidth + 30 + _rng.nextDouble() * (zoneWidth - 60);
-      final targetHeight = h * 0.85;
-      final baseVy = -sqrt(2 * 0.4 * targetHeight);
+      
+      // Fruits rise to 70-85% of screen height (gentler arc, more time to slice)
+      final targetHeight = h * (0.70 + _rng.nextDouble() * 0.15);
+      final baseVy = -sqrt(2 * 0.35 * targetHeight); // Slightly slower gravity factor
       
       _fruits.add(_Fruit(
         type: type,
         x: startX,
         y: h + 60,
-        vx: -(startX - w / 2) / (w / 2) * 1.5 + (_rng.nextDouble() - 0.5) * 2,
-        vy: baseVy + (_rng.nextDouble() - 0.5) * 3,
+        vx: -(startX - w / 2) / (w / 2) * 1.2 + (_rng.nextDouble() - 0.5) * 1.5,
+        vy: baseVy + (_rng.nextDouble() - 0.5) * 2,
         rotation: _rng.nextDouble() * pi * 2,
-        rotationSpeed: (_rng.nextDouble() - 0.5) * 6,
+        rotationSpeed: (_rng.nextDouble() - 0.5) * 4,
         size: 70 + _rng.nextDouble() * 15,
         isBomb: isBomb,
       ));
@@ -124,7 +146,7 @@ class _FruitNinjaScreenState extends State<FruitNinjaScreen> with SingleTickerPr
     for (final f in _fruits) {
       f.x += f.vx;
       f.y += f.vy;
-      f.vy += 0.4;
+      f.vy += 0.35; // Slightly slower gravity for more hang time
       f.rotation += f.rotationSpeed * 0.016;
       if (f.x < 30 || f.x > w - 30) {
         f.vx = -f.vx * 0.5;
@@ -343,6 +365,13 @@ class _FruitNinjaScreenState extends State<FruitNinjaScreen> with SingleTickerPr
                   ),
                   const Spacer(),
                   if (_playing) ...[
+                    // Level indicator
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)),
+                      child: Text('LV $_level', style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w700)),
+                    ),
+                    const SizedBox(width: 8),
                     // Score
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
